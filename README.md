@@ -42,8 +42,6 @@ The implementation uses a maximum of **16 particles per jet**, with **17 per-par
 | `training.py` | Training script for the ParticleTransformer classifier. |
 | `roc_plot.py` | ROC-curve evaluation and plotting script. |
 | `means.csv` | Normalization constants used during training/evaluation. |
-| `training_history.png` | Training and validation loss plot. |
-| `roc_curve.png` | ROC curve obtained on the test set. |
 | `setup.py` | Minimal package installation file. |
 
 Large simulated datasets and trained model checkpoints are not included in this public repository.
@@ -181,17 +179,20 @@ This generates `roc_curve.png` and prints the ROC AUC score.
 
 ## Results
 
-The model was trained for 6 epochs using an 80/10/10 train-validation-test split. The current benchmark reaches a ROC AUC of approximately **0.998931** on the test split used for the public figure.
+The model was trained for 6 epochs using an 80/10/10 train-validation-test split.
 
-### Training history
+### Training history on training jets
 
-![Training and validation loss](training_history.png)
+![Training and validation loss](figures/training_history.png)
 
-### ROC curve
+### ROC curve on training jets
 
-![ROC curve on the test set](roc_curve.png)
+![ROC curve on the test set](figures/roc_curve.png)
 
-These results should be interpreted as a first benchmark on the processed jet-level samples. A full event-level reconstruction may include less clean jet candidates and can therefore lead to different performance.
+### Results after the Marlin implementation
+
+![Histogram of the difference between reconstructed taus and taus present in the event](figures/difference.png)
+![Model score for all jets in events distinguishing between signal (hadronic taus) and the rest](figures/roc_curve.png)
 
 ## Notes before reproducing
 
