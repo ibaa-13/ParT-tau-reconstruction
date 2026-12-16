@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="300" viewBox="0 0 1200 300" font-family="Arial, sans-serif">
+<title>TauTransformer — schematic of a jet and its constituent pairs</title>
+<defs>
+<radialGradient id="bg" cx="80%" cy="45%" r="72%"><stop stop-color="#123f52"/><stop offset=".65" stop-color="#0b2035"/><stop offset="1" stop-color="#08192c"/></radialGradient>
+<pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r="1" fill="#94e6ef" opacity=".24"/></pattern>
+<linearGradient id="cone"><stop stop-color="#4defdb" stop-opacity=".38"/><stop offset="1" stop-color="#4defdb" stop-opacity=".02"/></linearGradient>
+<linearGradient id="fade"><stop stop-color="black"/><stop offset=".42" stop-color="#222"/><stop offset=".65" stop-color="white"/></linearGradient><mask id="rings"><rect width="1200" height="300" fill="url(#fade)"/></mask></defs>
+<rect width="1200" height="300" fill="url(#bg)"/>
+<path d="M630 0H1200V300H630Z" fill="url(#grid)"/>
+<g fill="#fff">
+<text x="52" y="64" fill="#68edd7" font-size="17" letter-spacing="3" font-weight="bold">ILC   /   500 GeV   ·   PARTICLE PHYSICS</text>
+<text x="48" y="155" font-weight="bold" font-size="76" letter-spacing="-3"><tspan fill="#68edd7">Tau</tspan>Transformer</text>
+<text x="52" y="204" font-size="27">Hadronic τ tagging at future Higgs factories</text>
+<text x="52" y="260" font-size="18" fill="#acc8d9">Ibai Otero Gómez   /   Physics BSc   /   USC   /   2026</text></g>
+<g mask="url(#rings)"><g transform="rotate(-12 727 197)">
+<g stroke="#83c9db" opacity=".27" fill="none"><circle cx="727" cy="197" r="65"/><circle cx="727" cy="197" r="118"/><circle cx="727" cy="197" r="171"/><circle cx="727" cy="197" r="224"/><circle cx="727" cy="197" r="277"/><circle cx="727" cy="197" r="330"/><circle cx="727" cy="197" r="383"/><circle cx="727" cy="197" r="436"/></g>
+<path d="M727 197L1050 72A68 125 0 1 1 1050 322Z" fill="url(#cone)"/>
+<ellipse cx="1050" cy="197" rx="68" ry="125" stroke="#71e0d6" fill="none" opacity=".6"/>
+<path d="M1050 72L727 197L1050 322M727 197H1180" fill="none" stroke="#96ebdb" stroke-dasharray="6 6" opacity=".65"/>
+<path d="M727 197 Q865 188 1018 117" stroke="#ffbc76" stroke-width="2" fill="none"/>
+<path d="M1018 117L1064 154" stroke="#bfe8ff" opacity=".5"/>
+<path d="M1018 117L1002 196" stroke="#bfe8ff" opacity=".5"/>
+<path d="M1018 117L1084 232" stroke="#bfe8ff" opacity=".5"/>
+<path d="M1018 117L1040 273" stroke="#bfe8ff" opacity=".5"/>
+<path d="M1018 117L1050 205" stroke="#bfe8ff" opacity=".5"/>
+<path d="M727 197 Q865 192 1064 154" stroke="#5df4da" stroke-width="2" fill="none"/>
+<path d="M1064 154L1002 196" stroke="#bfe8ff" opacity=".5"/>
+<path d="M1064 154L1084 232" stroke="#bfe8ff" opacity=".5"/>
+<path d="M1064 154L1040 273" stroke="#bfe8ff" opacity=".5"/>
+<path d="M1064 154L1050 205" stroke="#bfe8ff" opacity=".5"/>
+<path d="M727 197 Q865 196 1002 196" stroke="#5df4da" stroke-width="2" fill="none"/>
+<path d="M1002 196L1084 232" stroke="#bfe8ff" opacity=".5"/>
+<path d="M1002 196L1040 273" stroke="#bfe8ff" opacity=".5"/>
+<path d="M1002 196L1050 205" stroke="#bfe8ff" opacity=".5"/>
+<path d="M727 197 Q865 200 1084 232" stroke="#ffbc76" stroke-width="2" fill="none"/>
+<path d="M1084 232L1040 273" stroke="#bfe8ff" opacity=".5"/>
+<path d="M1084 232L1050 205" stroke="#bfe8ff" opacity=".5"/>
+<path d="M727 197 Q865 204 1040 273" stroke="#5df4da" stroke-width="2" fill="none"/>
+<path d="M1040 273L1050 205" stroke="#bfe8ff" opacity=".5"/>
+<path d="M727 197 Q865 208 1050 205" stroke="#5df4da" stroke-width="2" fill="none"/>
+<circle cx="1018" cy="117" r="8" fill="#ffbc76" stroke="#08283b" stroke-width="2"/>
+<circle cx="1064" cy="154" r="14" fill="#5df4da" stroke="#08283b" stroke-width="2"/>
+<circle cx="1002" cy="196" r="6" fill="#5df4da" stroke="#08283b" stroke-width="2"/>
+<circle cx="1084" cy="232" r="9" fill="#ffbc76" stroke="#08283b" stroke-width="2"/>
+<circle cx="1040" cy="273" r="6" fill="#5df4da" stroke="#08283b" stroke-width="2"/>
+<circle cx="1050" cy="205" r="5" fill="#5df4da" stroke="#08283b" stroke-width="2"/>
+<circle cx="727" cy="197" r="6" fill="white"/></g></g></svg>

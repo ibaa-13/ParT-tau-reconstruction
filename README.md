@@ -1,230 +1,148 @@
-# TauTransformer: ParticleTransformer-based Tau Tagging
+![TauTransformer — Hadronic tau tagging at future Higgs factories](figures/tau-transformer.svg)
 
-Public code associated with the Bachelor's thesis:
+<p align="center">
+  <a href="Ibai_Otero_TFG_signed.pdf"><strong>Read the thesis (PDF)</strong></a> ·
+  <a href="#results">Results</a> ·
+  <a href="#how-it-works">How it works</a> ·
+  <a href="#running-the-code">Running the code</a> ·
+  <a href="#citation">Citation</a>
+</p>
 
-**Implementation and Benchmark of a ParticleTransformer based algorithm for Tau-Lepton Reconstruction at Future Higgs Factories**  
-**Author:** Ibai Otero Gómez  
-**Degree:** BSc in Physics, Universidade de Santiago de Compostela  
-**Supervisors:** Xabier Cid Vidal and Bryan Bliewert
+# Can a transformer count hadronic τ decays?
 
-This repository contains the Python code used to preprocess simulated collider events, build jet-level HDF5 datasets, train a ParticleTransformer-based binary classifier, and evaluate its performance for hadronic tau-lepton identification.
+A τ lepton decays before it reaches the detector. In a hadronic decay, the visible particles form a narrow jet, while a neutrino escapes. A quark jet can look remarkably similar. **TauTransformer** uses the particles inside each jet and their pairwise kinematics to decide which jets to keep as τ candidates.
 
-The project studies the use of modern transformer architectures for tau tagging in the context of future electron-positron Higgs factories. The model is trained to distinguish reconstructed jets compatible with hadronic tau decays from background jets.
-
-## Overview
-
-Tau leptons are experimentally challenging because they decay before reaching the detector and always produce at least one neutrino. This project focuses on hadronic tau decays, where the visible decay products can be treated as a narrow jet-like object.
-
-The workflow implemented here is:
-
-1. Read reconstructed LCIO events.
-2. Select and truth-match reconstructed jets.
-3. Convert jet constituents into fixed-size ParticleTransformer inputs.
-4. Store the processed samples in HDF5 format.
-5. Compute feature-normalization constants.
-6. Train a PyTorch ParticleTransformer classifier.
-7. Evaluate the model using validation loss and ROC/AUC metrics.
-
-The implementation uses a maximum of **16 particles per jet**, with **17 per-particle features** and **4 four-momentum inputs** used by the ParticleTransformer to compute pairwise features.
-
-## Repository contents
-
-| File | Description |
-|---|---|
-| `ParticleTransformer.py` | ParticleTransformer model implementation used for jet classification. |
-| `processing.py` | Converts LCIO event files into HDF5 jet datasets with particle features, four-momenta and labels. |
-| `jets.py` | Jet selection, truth matching and jet constituent feature construction. |
-| `truthTools.py` | Utilities for MC-truth particle selection and tau-decay classification. |
-| `dataTransformers.py` | PyTorch dataset wrapper for HDF5 files and feature standardization utilities. |
-| `generalTools.py` | General helper functions, including mask construction for padded particles. |
-| `compute_means.py` | Computes feature means and standard deviations for training normalization. |
-| `createVDS.py` | Builds HDF5 virtual datasets from multiple processed HDF5 files. |
-| `training.py` | Training script for the ParticleTransformer classifier. |
-| `roc_plot.py` | ROC-curve evaluation and plotting script. |
-| `means.csv` | Normalization constants used during training/evaluation. |
-| `setup.py` | Minimal package installation file. |
-
-Large simulated datasets and trained model checkpoints are not included in this public repository.
-
-## Installation
-
-Clone the repository and install it in editable mode:
-
-```bash
-git clone <repository-url>
-cd tfg-fisica
-python -m venv .venv
-source .venv/bin/activate
-pip install -e .
-```
-
-Install the Python dependencies:
-
-```bash
-pip install torch numpy h5py matplotlib scikit-learn tqdm
-```
-
-The preprocessing scripts also require the LCIO/Marlin software environment, including `pyLCIO`, because the original simulated events are read from LCIO files.
-
-## Data format
-
-The training code expects an HDF5 file containing the following datasets:
-
-| Dataset | Shape | Meaning |
-|---|---:|---|
-| `pf_features` | `(n_jets, 17, 16)` | Per-particle jet constituent features. |
-| `pw_features` | `(n_jets, 4, 16)` | Four-momenta used for pairwise feature computation. |
-| `labels` | `(n_jets,)` | Binary labels: `1` for hadronic tau jets and `0` for background jets. |
-
-The 17 per-particle features are:
-
-| Index | Feature |
-|---:|---|
-| 0 | `delta_eta` |
-| 1 | `delta_phi` |
-| 2 | `log_pt` |
-| 3 | `log_energy` |
-| 4 | `log_pt_over_jet_pt` |
-| 5 | `log_energy_over_jet_energy` |
-| 6 | `delta_R` |
-| 7 | charge |
-| 8 | electron flag |
-| 9 | muon flag |
-| 10 | photon flag |
-| 11 | charged-hadron flag |
-| 12 | neutral-hadron flag |
-| 13 | `tanh(d0)` |
-| 14 | `tanh(z0)` |
-| 15 | `sigma_d0` |
-| 16 | `sigma_z0` |
-
-The four-momentum inputs are `px`, `py`, `pz` and `E`.
-
-## Usage
-
-### 1. Process LCIO files into HDF5 files
-
-```bash
-python processing.py <input.slcio> <output.h5> <pdg>
-```
-
-The third argument controls the label assigned to the selected jets:
-
-- `15`: signal sample, labelled as hadronic tau jets.
-- Any other PDG code: background sample.
-
-Example:
-
-```bash
-python processing.py signal.slcio jets_signal_15.h5 15
-python processing.py background.slcio jets_background_1.h5 1
-```
-
-### 2. Create virtual HDF5 datasets
-
-If the processed data are split across several files, a virtual dataset can be created with:
-
-```bash
-python createVDS.py <directory_with_h5_files> <output_name>
-```
-
-This script searches for files named `jets*.h5` and creates separate virtual datasets for signal and background samples.
-
-### 3. Compute normalization constants
-
-```bash
-python compute_means.py <input_dataset.h5>
-```
-
-The resulting means and standard deviations are used by `StandardTransform` during training and evaluation.
-
-### 4. Train the model
-
-Before running the training script, edit the configuration variables at the top of `training.py`:
-
-```python
-DATA_PATH = "path/to/training_dataset.h5"
-MODEL_PATH = "path/to/output/checkpoints"
-MEANS_PATH = "means.csv"
-```
-
-Then run:
-
-```bash
-python training.py
-```
-
-The script trains a binary ParticleTransformer classifier and stores checkpoints after each epoch. At the end of training, the final model state is saved as:
-
-```text
-ParT_final.pth
-```
-
-### 5. Evaluate the model
-
-Edit the paths at the bottom of `roc_plot.py`:
-
-```python
-MODEL_PATH = "path/to/ParT_final.pth"
-DATA_PATH = "path/to/test_dataset.h5"
-```
-
-Then run:
-
-```bash
-python roc_plot.py
-```
-
-This generates `roc_curve.png` and prints the ROC AUC score.
+The study uses simulated **e⁺e⁻ collisions at 500 GeV** at the International Linear Collider. It asks two questions. Can the model separate carefully selected τ and quark jets? And when it sees a full event, does it recover the right number of hadronic τ decays?
 
 ## Results
 
-The model was trained for 6 epochs using an 80/10/10 train-validation-test split.
+### Counting τ candidates in full events
 
-### Training history on training jets
+The cone-based baseline starts from charged pions and searches for nearby particles. The Particle Transformer (ParT) scores each reconstructed jet. In the Marlin study, jets with a score **above 0.5** became τ candidates.
 
-![Training and validation loss](figures/training_history.png)
+| Cone-based baseline · TaJetClustering | Particle Transformer · Marlin |
+|:---:|:---:|
+| ![Baseline histogram with a broad peak around zero and minus one](figures/baseline.png) | ![ParT histogram with a pronounced peak at zero](figures/difference.png) |
 
-### ROC curve on training jets
+**Zero means the count agrees.** The horizontal axis is the number of reconstructed candidates minus the true number of hadronic τ decays. Negative values indicate too few candidates, positive values too many. The zero bin rises from roughly **3,300 to 7,200 events**. The vertical scales differ.
 
-![ROC curve on the test set](figures/roc_curve.png)
+Matching the count can still hide a missed τ and a false positive in the same event. These histograms measure agreement in multiplicity. Momentum reconstruction remains open. *Thesis, Figs. 13 and 16.*
 
-### Results after the Marlin implementation
+### Separating individual jets
 
-![Histogram of the difference between reconstructed taus and taus present in the event](figures/difference.png)
-![Model score for all jets in events distinguishing between signal (hadronic taus) and the rest](figures/roc_curve.png)
+**ROC AUC of 0.998931** on the held-out test jets. This benchmark uses jets matched to simulated hadronic τ decays or to quarks from the Z. The full reconstruction above also encounters jets outside those categories.
 
-## Notes before reproducing
+| Training and validation loss | Test ROC with a low false-positive rate inset |
+|:---:|:---:|
+| ![Loss decreases over six epochs with a small validation increase at epoch index 3](figures/training_history.png) | ![ROC on truth-matched test jets, AUC 0.998931](figures/roc_curve.png) |
 
-Some scripts contain local path placeholders or paths from the original computing environment. Before running the project elsewhere, check and update:
+The model has approximately **2 million trainable parameters**. Training took about eight hours on the DESY Maxwell cluster over six epochs. The jet split was 80% training, 10% validation and 10% testing. *Thesis, Fig. 12.*
 
-- `DATA_PATH` and `MODEL_PATH` in `training.py`.
-- `MODEL_PATH`, `DATA_PATH` and the `means.csv` path in `roc_plot.py`.
-- The output path in `compute_means.py` if running outside the original DESY environment.
+### What gets a high score?
+
+![Score distributions for tau-matched and other jets in Z to tau pairs and Z to quark pairs](figures/jet-scores.svg)
+
+The panels identify the **event sample**. The colours identify **individual jets**. Even a quark event can contain a real τ from a heavy-hadron decay. Conversely, some jets without a τ match receive high scores, so tightening the cut trades signal efficiency for fewer false positives.
+
+*Redrawn from the bin heights in thesis Fig. 17, with a common logarithmic scale. These are jet counts, so the two samples need not have equal totals.*
+
+## How it works
+
+![Two particle clouds showing a signal jet and a background jet relative to their jet axes](figures/jet-clouds.png)
+
+*Two example jets from thesis Fig. 11. Each marker represents one particle. Its position is relative to the jet axis, its shape indicates particle type, its colour shows charge and its size encodes energy. The axis ranges differ.*
+
+1. **Build the jets.** The Marlin chain removes isolated charged leptons and clusters the remaining particle-flow objects with FastJet (generalised e⁺e⁻ kₜ, R = 0.4, p = −1). Jets must satisfy pₜ > 5 GeV and 10° < θ < 170°.
+2. **Assign training labels.** [processing.py](tautransformer/processing.py) matches jets to hadronic τ decays in ZH events with Z → τ⁺τ⁻ or to quark jets from Z → qq̄ using [truthTools.py](tautransformer/truthTools.py). The simulation produced around 4 million signal and 20 million background events before selection.
+3. **Represent each jet.** [jets.py](tautransformer/jets.py) stores up to 16 constituents per jet. [generalTools.py](tautransformer/generalTools.py) masks the unused slots.
+4. **Score the jet.** [ParticleTransformer.py](tautransformer/ParticleTransformer.py) uses the four-momenta to calculate angular separation, relative transverse momentum, momentum sharing and pair invariant mass squared. These quantities inform attention between particles. A softmax converts the two output logits into class scores.
+
+<details>
+<summary><strong>HDF5 layout and all 17 input features</strong></summary>
+
+For N jets, the final dimension holds the 16 constituent slots.
+
+| Dataset | Shape | Contents |
+|---|---|---|
+| `pf_features` | `(N, 17, 16)` | Particle features in the order below |
+| `pw_features` | `(N, 4, 16)` | Four-momentum components (px, py, pz, E) |
+| `labels` | `(N,)` | 1 for hadronic τ jets, 0 for background |
+
+| Channels | Features in order | Standardised |
+|---|---|---|
+| 0–1 | Δη, Δφ | Yes |
+| 2–6 | log pₜ, log E, log(pₜ / jet pₜ), log(E / jet E), ΔR | Yes |
+| 7 | Electric charge | No |
+| 8–12 | Electron, muon, photon, charged hadron, neutral hadron flags | No |
+| 13–14 | tanh(d₀), tanh(z₀) | No |
+| 15–16 | σ(d₀), σ(z₀) | Yes |
+
+[StandardTransform](tautransformer/dataTransformers.py) selects channels with finite means in [means.csv](tautransformer/means.csv). See Appendix A of the thesis for the feature definitions.
+
+</details>
+
+## Running the code
+
+This repository contains the Python preprocessing, training and ROC evaluation scripts, plus the original normalisation constants. **Simulation files, combined HDF5 datasets and trained weights are external.** The C++ processor used for the event study is part of [MarlinMLFlavorTagging](https://gitlab.desy.de/ilcsoft/MarlinMLFlavorTagging) (thesis reference 30).
+
+Run the commands from the repository root in a Python 3.10+ environment. LCIO preprocessing also requires the experiment software environment with `pyLCIO` and reconstructed collections including `JetOut`.
+
+```bash
+git clone https://github.com/ibaa-13/ParT-tau-reconstruction.git
+cd ParT-tau-reconstruction
+python -m pip install torch numpy h5py matplotlib scikit-learn tqdm
+```
+
+### Train and evaluate from HDF5
+
+1. In [training.py](tautransformer/training.py), set `DATA_PATH` to a **combined, labelled HDF5 file**, `MODEL_PATH` to an existing checkpoint directory and `MEANS_PATH` to `tautransformer/means.csv`. Use an empty directory for a fresh run. The script resumes the latest checkpoint by default.
+2. Run `python -m tautransformer.training`. The defaults are Adam, a learning rate of 3 × 10⁻⁵, batches of 500 and cross-entropy loss. The script saves epoch checkpoints, `ParT_final.pth` and a loss plot.
+3. In [roc_plot.py](tautransformer/roc_plot.py), set `MODEL_PATH` to the **file** `ParT_final.pth` and `DATA_PATH` to the same combined dataset in the same row order. Change the `np.loadtxt` path to `tautransformer/means.csv` when running from the root.
+4. Run `python -m tautransformer.roc_plot` to print the AUC and save `roc_curve.png`. Both scripts recreate the split with seed 42. Passing a test-only file would split it again.
+
+<details>
+<summary><strong>Prepare your own dataset from LCIO</strong></summary>
+
+Example for a signal file and a down-quark background file, with an existing output directory named `data`.
+
+```bash
+python -m tautransformer.processing signal.slcio data/jets_signal_15.h5 15
+python -m tautransformer.processing down.slcio data/jets_down_1.h5 1
+python -m tautransformer.createVDS data sample
+```
+
+The last argument of the processing command selects hadronic τ decays (15) or a specific absolute quark PDG code. [createVDS.py](tautransformer/createVDS.py) groups `jets*.h5` by filename. Files ending in `_15.h5` go into `sample_signal.h5` and the rest into `sample_bk.h5`. Keep the source files available because the virtual datasets reference them.
+
+**Combining the classes is a separate step.** Concatenate the two classes along axis 0 for all three datasets, keeping their row order aligned. The repository does not include that merge step.
+
+For new normalisation constants, run `python -m tautransformer.compute_means data/combined.h5` on your prepared input. It writes `./means.csv` in the working directory. Point both training and evaluation at the same constants.
+
+</details>
 
 ## Citation
 
-If you use this code, please cite:
+**Ibai Otero Gómez** · BSc in Physics · Universidade de Santiago de Compostela · July 2026
 
-```text
-Ibai Otero Gómez,
-Implementation and Benchmark of a ParticleTransformer based algorithm
-for Tau-Lepton Reconstruction at Future Higgs Factories,
-Bachelor's Thesis, Universidade de Santiago de Compostela, 2026.
+Supervised by Xabier Cid Vidal and Bryan Bliewert.
+
+[Implementation and Benchmark of a ParticleTransformer based algorithm for Tau-Lepton Reconstruction at Future Higgs Factories](Ibai_Otero_TFG_signed.pdf)
+
+<details>
+<summary>BibTeX and related work</summary>
+
+```bibtex
+@misc{otero2026tautransformer,
+  author = {Otero Gómez, Ibai},
+  title  = {Implementation and Benchmark of a {ParticleTransformer} based
+            algorithm for Tau-Lepton Reconstruction at Future Higgs Factories},
+  year   = {2026},
+  note   = {Bachelor's thesis, Universidade de Santiago de Compostela},
+  url    = {https://github.com/ibaa-13/ParT-tau-reconstruction}
+}
 ```
 
-When citing the repository directly, use a fixed release or tag, for example:
+- H. Qu, C. Li and S. Qian, *Particle Transformer for Jet Tagging*, ICML (2022).
+- T. Lange et al., *Tau lepton identification and reconstruction: a new frontier for jet-tagging ML algorithms*, Computer Physics Communications 298 (2024).
+- A. Vaswani et al., *Attention Is All You Need*, NeurIPS (2017).
 
-```text
-v1.0-tfg
-```
-
-## References
-
-- H. Qu, C. Li and S. Qian, *Particle Transformer for Jet Tagging*, Proceedings of Machine Learning Research 162, 18281–18292, 2022.
-- A. Vaswani et al., *Attention Is All You Need*, Advances in Neural Information Processing Systems, 2017.
-- T. Lange, S. Nandan, J. Pata, L. Tani and C. Veelken, *Tau lepton identification and reconstruction: a new frontier for jet-tagging ML algorithms*, Computer Physics Communications 298, 109095, 2024.
-
-## License
-
-No license has been specified yet. Add a license file before publication if you want to define how others may use, modify or redistribute this code.
+</details>

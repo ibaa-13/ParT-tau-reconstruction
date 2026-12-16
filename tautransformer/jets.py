@@ -49,7 +49,7 @@ def jetProcessing(jet,n_particles=16):
     pfos = jet.getParticles()
     n = len(pfos)
     if n>n_particles: 
-        pfos = sorted(pfos, key = lambda pfo: pfo.getLorentzVec().Pt())
+        pfos = sorted(pfos, key = lambda pfo: pfo.getLorentzVec().Pt(), reverse=True)
         pfos = pfos[:n_particles]
 
     for i, particle in enumerate(pfos):
